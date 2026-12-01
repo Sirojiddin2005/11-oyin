@@ -1,0 +1,67 @@
+{
+  "blok_test": [
+    {
+      "ism": "𝑆𝑖𝑟𝑜𝑗𝑖𝑑𝑑𝑖𝑛",
+      "ball": 74.3,
+      "fan1": "Matematika",
+      "fan2": "Fizika",
+      "sana": "2026-11-27 10:25"
+    }
+  ],
+  "viktorina": [
+    {
+      "ism": "𝑆𝑖𝑟𝑜𝑗𝑖𝑑𝑑𝑖𝑛",
+      "ball": 4,
+      "jami": 5,
+      "mavzu": "Matematika",
+      "sana": "2026-11-27 07:40"
+    },
+    {
+      "ism": "𝑆𝑖𝑟𝑜𝑗𝑖𝑑𝑑𝑖𝑛",
+      "ball": 3,
+      "jami": 6,
+      "mavzu": "Ingliz tili",
+      "sana": "2026-11-27 07:42"
+    },
+    {
+      "ism": "𝑆𝑖𝑟𝑜𝑗𝑖𝑑𝑑𝑖𝑛",
+      "ball": 0,
+      "jami": 3,
+      "mavzu": "Matematika",
+      "sana": "2026-11-27 08:47"
+    }
+  ],
+  "son_topish": {
+    "oson": [
+      {
+        "ism": "sirojiddin",
+        "urinishlar": 4,
+        "sana": "2026-11-26 18:06"
+      },
+      {
+        "ism": "Salohiddin",
+        "urinishlar": 6,
+        "sana": "2026-11-27 21:12"
+      },
+      {
+        "ism": "Salohiddin",
+        "urinishlar": 7,
+        "sana": "2026-11-27 21:12"
+      }
+    ],
+    "orta": [
+      {
+        "ism": "....",
+        "urinishlar": 4,
+        "sana": "2026-11-27 20:03"
+      }
+    ],
+    "qiyin": [
+      {
+        "ism": "𝑆𝑖𝑟𝑜𝑗𝑖𝑑𝑑𝑖𝑛",
+        "urinishlar": 8,
+        "sana": "2026-11-27 20:02"
+      }
+    ]
+  }
+}

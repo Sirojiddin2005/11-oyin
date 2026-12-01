@@ -1,0 +1,13 @@
+# Maxfiy token — hech qachon git'ga qo‘shilmasin
+.env
+
+# Python keshi
+__pycache__/
+
+# Vaqtinchalik va zaxira fayllar
+*.json.tmp
+rekordlar.buzilgan.json
+korilgan.buzilgan.json
+
+# Har foydalanuvchi ko‘rgan savollar (shaxsiy holat)
+korilgan.json
