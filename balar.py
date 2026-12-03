@@ -1,1 +1,3 @@
-print(salom)
+print("salom")
+b=12
+print(b)
