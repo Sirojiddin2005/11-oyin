@@ -1,3 +1,3 @@
 print("salom")
-a=3
-print(a)
+b=12
+print(b)
