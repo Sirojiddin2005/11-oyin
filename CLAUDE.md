@@ -25,6 +25,11 @@ esa oddiy **Viktorina** (mavzu + daraja) va Son topish qoladi.
      Oxirida bo‘limlar bo‘yicha va umumiy ball hisoblanadi (eng ko‘pi 189).
    - **Savollar takrorlanmaydi:** har o‘yinchiga tushgan savollar `korilgan.json` da
      eslab qolinadi; fan bo‘yicha hammasi tugaguncha qayta chiqmaydi, keyin yangilanadi.
+   - Bitta test ichida ham savol takrorlanmaydi: majburiy fan asosiy fan sifatida ham
+     tanlansa, shu testda berilgan savollar keyingi bo‘limga qayta tushmaydi.
+   - **Variantlar aralashtiriladi:** har safar savol berilganda A–D tartibi tasodifiy
+     bo‘ladi (to‘g‘ri javob harfi moslab o‘zgaradi), `savollar.json` o‘zgarmaydi. Shu
+     sababli variantlarda "A va B to‘g‘ri" kabi harfga bog‘liq javob yozilmasin.
    - Javob A–D tugmasi yoki A–D / 1–4 yozib beriladi; noto‘g‘ri variant yiqitmaydi.
    - Eng yaxshi natijalar (umumiy ball) `rekordlar.json` ning "blok_test" bo‘limiga saqlanadi.
    - Sozlamalar `oyin.py` da: `MAJBURIY_FANLAR`, `BLOK_ASOSIY_SONI`, `BLOK_MAJBURIY_SONI`,

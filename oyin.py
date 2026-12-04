@@ -139,12 +139,32 @@ def viktorina_savollarini_tayyorlash(mavzu=BARCHA_MAVZULAR, daraja=BARCHA_DARAJA
     return _tanlov(savollar, VIKTORINA_SAVOLLAR_SONI, kalit)
 
 
-def _tanlov(pool, soni, kalit):
-    """pool'dan `soni` ta savol tanlaydi.
+def variantlarni_aralashtirish(savol):
+    """Savolning variantlari tartibini aralashtirib, yangi nusxasini qaytaradi.
 
-    kalit berilsa — o‘sha o‘yinchi ilgari ko‘rmagan savollar olinadi; ko‘rilmaganlar
-    yetarli bo‘lmasa, shu pool bo‘yicha "ko‘rilgan" belgisi tozalanadi (yangilanadi).
+    To‘g‘ri javob harfi ham yangi o‘ringa moslab o‘zgartiriladi. Asl savol (va
+    savollar.json) o‘zgarmaydi. Shu tufayli to‘g‘ri javob har safar boshqa harfda
+    chiqadi va "hammasiga A bosish" bilan ball yig‘ib bo‘lmaydi.
     """
+    togri_indeks = VARIANT_HARFLARI.index(savol["togri"].strip().upper())
+    # tartib[yangi_orin] = eski_orin
+    tartib = list(range(len(savol["variantlar"])))
+    random.shuffle(tartib)
+    yangi_variantlar = [savol["variantlar"][eski] for eski in tartib]
+    yangi_togri = VARIANT_HARFLARI[tartib.index(togri_indeks)]
+    return {**savol, "variantlar": yangi_variantlar, "togri": yangi_togri}
+
+
+def _tanlov(pool, soni, kalit, band_idlar=frozenset()):
+    """pool'dan `soni` ta savol tanlaydi (variantlari aralashtirilgan holda).
+
+    - band_idlar — shu testda allaqachon berilgan savollar id'lari; ular qayta
+      tanlanmaydi (masalan, majburiy fan asosiy fan sifatida ham tanlanganda).
+    - kalit berilsa — avval o‘sha o‘yinchi ilgari ko‘rmagan savollar olinadi;
+      ular yetmasa, yetishmagani boshqalaridan to‘ldiriladi va shu pool bo‘yicha
+      "ko‘rilgan" belgisi yangilanadi (noldan boshlanadi).
+    """
+    pool = [savol for savol in pool if savol_id(savol) not in band_idlar]
     kerak = min(soni, len(pool))
     if kerak == 0:
         return []
@@ -152,22 +172,24 @@ def _tanlov(pool, soni, kalit):
     if kalit is None:
         nusxa = list(pool)
         random.shuffle(nusxa)
-        return nusxa[:kerak]
+        return [variantlarni_aralashtirish(savol) for savol in nusxa[:kerak]]
 
     korilgan = storage.korilgan_oqish(kalit)
     korilmagan = [savol for savol in pool if savol_id(savol) not in korilgan]
+    random.shuffle(korilmagan)
 
     if len(korilmagan) >= kerak:
-        nomzodlar = korilmagan
+        tanlangan = korilmagan[:kerak]
     else:
-        # Bu pool bo‘yicha hamma savol ko‘rib bo‘lingan — yangilaymiz (noldan boshlanadi)
+        # Ko‘rilmaganlar yetmadi: hammasini olamiz, qolganini ko‘rilganlardan to‘ldiramiz
+        korilganlar = [savol for savol in pool if savol_id(savol) in korilgan]
+        random.shuffle(korilganlar)
+        tanlangan = korilmagan + korilganlar[:kerak - len(korilmagan)]
+        # Bu pool bo‘yicha aylanish tugadi — yangilaymiz (noldan boshlanadi)
         storage.korilgan_olib_tashlash(kalit, [savol_id(savol) for savol in pool])
-        nomzodlar = list(pool)
 
-    random.shuffle(nomzodlar)
-    tanlangan = nomzodlar[:kerak]
     storage.korilgan_qoshish(kalit, [savol_id(savol) for savol in tanlangan])
-    return tanlangan
+    return [variantlarni_aralashtirish(savol) for savol in tanlangan]
 
 
 # ------------------------------------------------ blok test yordamchilari
@@ -197,9 +219,12 @@ def blok_test_tuzish(birinchi_fan, ikkinchi_fan, kalit=None):
     rejalar += [(fan, "majburiy", BLOK_MAJBURIY_SONI) for fan in MAJBURIY_FANLAR]
 
     test = []
+    # Shu testga allaqachon tushgan savollar — keyingi bo‘limlarda qayta chiqmasligi uchun
+    berilgan_idlar = set()
     for fan, bolim, soni in rejalar:
         pool = [s for s in savollar if s["mavzu"] == fan]
-        for savol in _tanlov(pool, soni, kalit):
+        for savol in _tanlov(pool, soni, kalit, berilgan_idlar):
+            berilgan_idlar.add(savol_id(savol))
             test.append({"savol": savol, "bolim": bolim, "fan": fan})
     return test
 

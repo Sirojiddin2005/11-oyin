@@ -51,6 +51,11 @@ OYINLAR = {}
 # Admin (savol qo‘shish/o‘chirish) Telegram id'si — main() da .env dan o‘qib qo‘yiladi.
 ADMIN_ID = None
 
+# Telegram bitta xabarda 4096 belgigacha qabul qiladi; teglar uchun zaxira qoldiramiz
+XABAR_CHEGARASI = 3800
+# Admin o‘chirish ro‘yxatida har savol matnidan nechta belgi ko‘rsatiladi
+ADMIN_SAVOL_KORINISH_UZUNLIGI = 200
+
 logger = logging.getLogger("oyin_bot")
 
 
@@ -89,6 +94,36 @@ def variant_klaviaturasi(savol_raqami):
 def ozgarmas(matn):
     """Foydalanuvchi yoki fayldan kelgan matnni HTML belgilaridan himoyalaydi."""
     return html.escape(str(matn))
+
+
+def qisqartirish(matn, eng_kop):
+    """Matn eng_kop belgidan uzun bo‘lsa, kesib oxiriga "…" qo‘shadi."""
+    matn = str(matn)
+    if len(matn) <= eng_kop:
+        return matn
+    return matn[:eng_kop - 1] + "…"
+
+
+def qatorlarni_bolaklash(qatorlar, chegara=None):
+    """Qatorlarni har biri `chegara` belgidan oshmaydigan xabar matnlariga bo‘ladi.
+
+    Qator o‘rtasidan kesilmaydi (HTML teglar buzilmasligi uchun). Bitta qatorning
+    o‘zi chegaradan uzun bo‘lsa — ValueError: buni chaqiruvchi oldindan qisqartirishi kerak.
+    """
+    chegara = chegara or XABAR_CHEGARASI
+    bolaklar = []
+    joriy = ""
+    for qator in qatorlar:
+        if len(qator) > chegara:
+            raise ValueError(f"Qator {len(qator)} belgi — {chegara} dan uzun, avval qisqartiring.")
+        yangi = f"{joriy}\n{qator}" if joriy else qator
+        if len(yangi) > chegara:
+            bolaklar.append(joriy)
+            yangi = qator
+        joriy = yangi
+    if joriy:
+        bolaklar.append(joriy)
+    return bolaklar
 
 
 def menyu_javobi(boshidagi_matn="Qaysi o‘yinni o‘ynaymiz?"):
@@ -552,9 +587,11 @@ def _admin_ochir_mavzu_qabul(foydalanuvchi_id, matn):
     OYINLAR[foydalanuvchi_id]["idlar"] = [oyin.savol_id(savol) for savol in tanlangan]
     qatorlar = [f"<b>{ozgarmas(mavzu)}</b> savollari:"]
     for raqam, savol in enumerate(tanlangan, start=1):
-        qatorlar.append(f"{raqam}. ({oyin.daraja_nomi(savol['daraja'])}) {ozgarmas(savol['savol'])}")
+        qisqa = qisqartirish(savol["savol"], ADMIN_SAVOL_KORINISH_UZUNLIGI)
+        qatorlar.append(f"{raqam}. ({oyin.daraja_nomi(savol['daraja'])}) {ozgarmas(qisqa)}")
     qatorlar.append("\nO‘chirmoqchi savolingiz <b>raqamini</b> yozing:")
-    return [("\n".join(qatorlar), None)]
+    # Ro‘yxat Telegram chegarasidan uzun bo‘lishi mumkin — bir necha xabarga bo‘lamiz
+    return [(bolak, None) for bolak in qatorlarni_bolaklash(qatorlar)]
 
 
 def _admin_ochir_raqam_qabul(foydalanuvchi_id, matn):
